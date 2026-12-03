@@ -1,0 +1,18 @@
+{
+  "name": "metro-h5-planner",
+  "version": "3.3.3",
+  "private": true,
+  "description": "上海地铁通勤与购票决策 H5 工具",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node scripts/serve.cjs",
+    "test": "node scripts/test.cjs",
+    "test:stress": "node stress-accuracy.cjs --cases=50000 --long=0",
+    "test:capacity": "node stress-capacity.cjs",
+    "test:boundaries": "node stress-boundaries.cjs",
+    "test:long": "node stress-accuracy.cjs --cases=1 --long=12",
+    "test:refunds": "node verify-refund-oracle.cjs"
+  }
+}

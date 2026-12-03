@@ -1,0 +1,13 @@
+{
+  "cases": 105,
+  "result": "PASS",
+  "covers": [
+    "24/72/168h ±1ms",
+    "30/31 natural days ±1ms",
+    "activation before/at timestamp",
+    "month reset",
+    "one-fen fares",
+    "per-trip rounding",
+    "mixed modes"
+  ]
+}

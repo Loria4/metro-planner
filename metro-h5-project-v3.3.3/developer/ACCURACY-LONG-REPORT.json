@@ -1,0 +1,27 @@
+{
+  "seed": 20261201,
+  "started": "2026-12-01T07:29:02.885Z",
+  "exhaustiveCases": 1,
+  "compositeCases": 50,
+  "longCases": 12,
+  "metamorphicChecks": 14,
+  "trips": 10396,
+  "categories": {
+    "mixed": 1,
+    "full-year-composite": 50,
+    "long-mixed-variable": 12
+  },
+  "maxSolveMs": 12760,
+  "totalMs": 199913,
+  "coverage": {
+    "threeModes": 63,
+    "variableFares": 63,
+    "subYuanPrecision": 0,
+    "ownedCards": 0,
+    "crossMonth": 63,
+    "minFareFen": 100,
+    "maxFareFen": 3000
+  },
+  "finished": "2026-12-01T07:32:22.794Z",
+  "result": "PASS"
+}

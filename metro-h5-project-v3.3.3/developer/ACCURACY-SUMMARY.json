@@ -1,0 +1,36 @@
+{
+  "version": "2.0.0",
+  "scope": "Refund validation: REFUNDS.md; old long replay results below are historical only.",
+  "refundOracle": {
+    "generated": 50000,
+    "validMatches": 48214,
+    "invalidOwnershipRejected": 1786
+  },
+  "mixedTrafficCases": 50000,
+  "fullYearCompositeCases": 50,
+  "capacityCases": 48,
+  "boundaryCases": 105,
+  "historicalPreviousSummary": {
+    "result": "PASS",
+    "algorithm_source_commit": "8e1fd057e9a418629233e2ce8bcc2f0c346e7dac",
+    "runtime_changed": false,
+    "independent_comparisons": 50203,
+    "random_cases": 50000,
+    "independent_full_year_composites": 50,
+    "capacity_cases": 48,
+    "boundary_cases": 105,
+    "full_year_replay_cases": 12,
+    "cost_mismatches": 0,
+    "coverage": {
+      "threeModes": 23195,
+      "variableFares": 49980,
+      "subYuanPrecision": 6250,
+      "ownedCards": 6250,
+      "crossMonth": 43808,
+      "minFareFen": 1,
+      "maxFareFen": 49994
+    },
+    "long_case_max_solver_ms": 12760,
+    "note": "Full-year replay is feasibility/accounting/metamorphic validation, not an independent full-size optimal-cost oracle."
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "seed": 20261201,
+  "started": "2026-12-01T07:41:00.536Z",
+  "exhaustiveCases": 50000,
+  "compositeCases": 50,
+  "longCases": 0,
+  "metamorphicChecks": 1000,
+  "trips": 278630,
+  "categories": {
+    "mixed": 6250,
+    "metro-only": 6250,
+    "bus-ferry": 6250,
+    "decimal-fares": 6250,
+    "custom-prices": 6250,
+    "owned-overlap": 6250,
+    "expiry-boundary": 6250,
+    "all-tickets": 6250,
+    "full-year-composite": 50
+  },
+  "maxSolveMs": 69,
+  "totalMs": 8941,
+  "coverage": {
+    "threeModes": 23195,
+    "variableFares": 49980,
+    "subYuanPrecision": 6250,
+    "ownedCards": 6250,
+    "crossMonth": 43808,
+    "minFareFen": 1,
+    "maxFareFen": 49994
+  },
+  "finished": "2026-12-01T07:41:09.477Z",
+  "result": "PASS"
+}

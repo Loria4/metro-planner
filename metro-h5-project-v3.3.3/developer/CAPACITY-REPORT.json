@@ -1,0 +1,8 @@
+{
+  "cases": 48,
+  "trips": 3120,
+  "ownedCapacityCases": 32,
+  "newCapacityCases": 16,
+  "result": "PASS",
+  "totalMs": 76904
+}
