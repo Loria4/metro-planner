@@ -1,6 +1,6 @@
 {
   "name": "metro-h5-planner",
-  "version": "3.3.3",
+  "version": "4.0.0",
   "private": true,
   "description": "上海地铁通勤与购票决策 H5 工具",
   "engines": {

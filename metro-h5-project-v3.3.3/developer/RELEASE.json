@@ -1,6 +1,6 @@
 {
-  "version": "3.3.3",
-  "source_commit": "959bb1377d74a40cb6b2e4e39230af5182292c70",
+  "version": "4.0.0",
+  "source_commit": null,
   "optimizer": "exact per-trip/event dynamic programming with refunds and single-ticket ownership",
   "algorithmChanged": false,
   "runtimeChanged": true,
@@ -12,7 +12,10 @@
     "actual historical trip locking",
     "annual used-refund quota",
     "net monthly costs and ledger",
-    "preactivation before future fixed purchases with ownership validation"
+    "preactivation before future fixed purchases with ownership validation",
+    "planned and actual metro journey counts shared with expense ledger",
+    "actual usage counts per ticket category/card",
+    "chronological daily summaries before selected day detail"
   ],
   "validation": {
     "refundGeneratedCases": 50000,
@@ -32,11 +35,16 @@
     "browserFlow": "Initial setup, first prediction, calendar/list, actual wallet correction and regeneration, expense tracing, returning daily landing verified in browser",
     "predictionNavigation": "PASS",
     "headerSettings": "PASS",
-    "standardSuite": "PASS: all 18 suites, including 300 core + 1000 forecast + 1000 actual-history independent comparisons, HTTP portability and four local/Worker compatibility paths",
-    "latestBrowserVisualCheck": "File URL browser verification attempted; browser connection timed out",
-    "githubPages": "Workflow provided; HTTP repository-subpath assets passed; no actual user GitHub repository deployment",
+    "standardSuite": "PASS: 21 suites, including new guided flow regression",
+    "latestBrowserVisualCheck": "New layout browser check attempted but connection timed out; user review requested",
+    "githubPages": "Existing root workflow preserved; release checks run against repository source",
     "localFileCompatibility": "PASS: file protocol, constructor SecurityError, Worker load failure and online success; local mixed-mode regeneration matches original solver",
-    "deliveryLayout": "PASS: root runtime regenerated and byte-matched to canonical source with asset paths adjusted; repository-subpath HTTP checks passed"
+    "deliveryLayout": "PASS: root runtime regenerated and byte-matched to canonical source with asset paths adjusted; repository-subpath HTTP checks passed",
+    "newRegression": "PASS: edited/removed actual records, zero-cash exceptions, mixed bus/ferry, cross-year actual counts and chronological month/day drill-down",
+    "missedDebitRegression": "PASS: plan 2 / missed 1 / use 1; period 542 to 541 and December 46 to 45; calendar, daily list, story and expense audit match",
+    "browserReview": "User reviewed and approved 4.0.0 preview on 2026-12-07",
+    "clockUsage": "PASS: exact boarding time boundaries, future manual exclusion, exceptions, source attribution, cross-year modes, lifecycle refresh and rollback; no duplicate records or new transactions",
+    "wizard": "PASS: welcome, four steps, required field/card checks, unsaved extras guard, back/skip/review, repeat prediction, result expense subview and daily expansion"
   },
   "scope": "See ACTUAL-RIDES.md and REFUNDS.md; historical facts lock per-trip payments, remaining unrecorded trips are forecast unless confirmed. Supports zero or one count debit per ride, not abnormal multi-debits.",
   "official_rule_gaps_fixed": [
@@ -49,26 +57,34 @@
     "verify-refunds.cjs": "de0d2bda01c9ade2eeb9edb6dd4c8f048931aaf32e36f5e6333fd11712a834d7",
     "verify-refund-oracle.cjs": "d2cedbb9c8f7ef0ebe38f9a900398f2dd41373814cdcf76d9f59acb8189c4bd4",
     "verify-forecast.cjs": "d414df3f58d64bb6c80ed8346d7ca309819450f7fab30ae3e3d795078c1405ca",
-    "verify-actual.cjs": "6695a403009ad94b1ea440ad9bf922b9c22eefa1637c7854b91fc02fee9a375c",
-    "verify-actual-ui.cjs": "444ddd94d08c31a4d41be4a88baa2a3514b72b2b706059920b926c1a27aaec26",
-    "verify-framework-ui.cjs": "b8dea15d703cb98e59f86f5345e10e7f0bad54738a93f0cc5b1004379a97b23f",
-    "verify-framework.cjs": "1945b1169fe56406640c727465d886da64a1a62bea13cf976f9378ff40bb1d34",
+    "verify-actual.cjs": "44182cbc1cca425cf704df6c72029a9250188d30ef5b69fbcfea8da1e5795e79",
+    "verify-actual-ui.cjs": "f2a9ecabb75551ce7f6756f7b7e0a26e15b06f7569a21d2e405f1408679c4451",
+    "verify-framework-ui.cjs": "347c0be932fb5c51ab4de2e6f2597a033e0d416cf2311198cac0037d3ceb3c85",
+    "verify-framework.cjs": "d32ef03cfb5a56459b87b67125860f4c4800d9546f18f0a6061b0801e3b423ff",
     "verify-decision.cjs": "be2a02321524e2c978c7efc406eab7708adf7c5f455e1ba4be2df72436cdd535",
     "verify-optimal.cjs": "587602e3a25dc0b697b0b1b46b366a664c409e95d437c31921561b1d8a14bad1",
     "verify-worker.cjs": "5173376f3f40361f737eadb57749d4c7c804af64cd856ed09356d878b744ad1c",
     "verify-owned.cjs": "67bd1a353d945f120c93fc3948c3be9b92910153375f796a2903ca2ccf572ba8",
     "verify.cjs": "2b2f66aeb27a0928ead815399ea4f64b6527763bd3e5370fd94d2bde69f1b75f",
-    "verify-flow.cjs": "0e5e28c68d74c5ffa9ae7db98af2c7437ef5118cf7334672312a361b5acba656",
-    "verify-user-journey.cjs": "ca873a9f31579d65c11bd69609769099b7f4d528977bf44f3eaf435ee8d64a16",
-    "verify-expenses.cjs": "c366658f83304b82c996391b17374d53c73cbac2e5786f3501bcdaa7ad77c6fb",
+    "verify-flow.cjs": "18ca134c18d200b115d8f9d482ad293e421741b4f0ee55da1288bbb12b06b963",
+    "verify-user-journey.cjs": "27b264fcd767349a365130ec1b13b2cb6f8a03f75909c5a8de70b281851d0a83",
+    "verify-expenses.cjs": "aefa5e3ecf8ba63934bfadb5aa257a9a3bd4667d8f3626149baaa5d527d98f60",
     "verify-prediction-navigation.cjs": "468843932aca24bc7d0f0fe172376d612d080ca1b2a4f8c86ad3a66edb1e8f38",
     "verify-portability.cjs": "20535897c548d56dd998b4f1c7051f71b452b49a516c62ebb516cd6dddd19d51",
-    "verify-local-open.cjs": "3cad93499ecb30ec17b2c612c547f9dd39a993a35fd5fd809965baad08d5b88c"
+    "verify-local-open.cjs": "3cad93499ecb30ec17b2c612c547f9dd39a993a35fd5fd809965baad08d5b88c",
+    "verify-usage-counts.cjs": "642fbc9c967639af4f4624a65f6ba7bbfd7750557c2280089dd95d5962393ef6",
+    "verify-clock-usage.cjs": "ac4d98a10928df15699806ef1ab71650e4429118d1a2ae4edc5c2dfedc55f685",
+    "verify-wizard.cjs": "5a8b17345eecb13b1e8fdca54618291b8d6caa53bd7ec6137287cf2741e9e0c9"
   },
   "changes": [
-    "root index.html as the direct user entry",
-    "runtime resources grouped under assets",
-    "canonical source, tests and technical documents grouped under developer",
-    "reproducible root runtime generation and GitHub Pages packaging"
-  ]
+    "two main destinations: manage trips and view prediction results",
+    "four-step guided setup with welcome CTA, field/card and unsaved-extra validation",
+    "prediction itinerary and expense subviews; daily corrections nested in result",
+    "all prediction actions route to result beginning",
+    "versioned static asset URLs to avoid stale scripts"
+  ],
+  "base_source_commit": "959bb1377d74a40cb6b2e4e39230af5182292c70",
+  "publication_status": "approved by user for GitHub release",
+  "github_repository": "https://github.com/Loria4/metro-planner",
+  "github_base_commit": "2b67f44d2f6ccf572b50f119b20295f2a7b800b7e7441d2595a5566f25a04feb"
 }

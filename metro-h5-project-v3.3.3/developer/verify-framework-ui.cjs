@@ -9,7 +9,7 @@ function flush(){while(timers.length)timers.shift()();}vm.runInContext(fs.readFi
 
 for(let id of ['actualHomeMount','actualPlanMount','refundPlanMount','refundExpenseMount','refundActualMount','predictionTopTools'])node(id).appendChild=child=>{child.parentId=id;};
 node('startPlanning').onclick();assert.equal(node('calendar').hidden,false);assert.equal(node('plan').hidden,true);node('seeRecommendation').onclick();assert.equal(node('plan').hidden,false);
-node('journeyActual').onclick();assert.equal(node('actual').hidden,false);vm.runInContext("openActual('2026-12-02')",context);assert.equal(node('actualPanel').parentId,'actualHomeMount');assert.equal(node('actualPanel').hidden,false);
+node('viewToday').onclick();assert.equal(node('actual').hidden,false);vm.runInContext("openActual('2026-12-02')",context);assert.equal(node('actualPanel').parentId,'actualHomeMount');assert.equal(node('actualPanel').hidden,false);
 node('closeActual').onclick();vm.runInContext("goAdviceDate('2026-12-02')",context);node('dayStoryActual').onclick();assert.equal(node('actualPanel').parentId,'actualPlanMount');assert.equal(node('plan').hidden,false);assert.equal(node('actual').hidden,true);
 node('closeActual').onclick();vm.runInContext("goTask('expenses');openForecast(result.actions.findIndex(x=>x.ticket?.n))",context);assert.equal(node('refundPanel').parentId,'predictionTopTools');assert.equal(node('plan').hidden,false);
 vm.runInContext("goTask('actual');openForecast(result.actions.findIndex(x=>x.ticket?.n))",context);assert.equal(node('refundPanel').parentId,'predictionTopTools');assert.equal(node('plan').hidden,false);

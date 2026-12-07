@@ -1,5 +1,5 @@
 (function(root){
-function build(events,result,M){
+function build(events,result,M,now=Date.now()){
  const groups=new Map(),entries=[];
  function group(id,name){if(!groups.has(id))groups.set(id,{id,name,payment:0,actualPayment:0,plannedPayment:0,used:0,capacity:0,unused:0,unlimited:false,cards:[],rows:[]});return groups.get(id);}
  const modeName={metro:'地铁',bus:'公交',ferry:'轮渡'};
@@ -16,14 +16,28 @@ function build(events,result,M){
  for(let x of result.actions){
   const indexes=x.kind==='wallet'?[x.i]:(x.other||[]);
   for(let i of indexes){let e=events[i],metro=e.mode==='metro',g=group(x.actualKind==='exception'?'exception':metro?'wallet':'single',x.actualKind==='exception'?'异常 / 其他实际支付':metro?'普通交通卡':'公交 / 轮渡单次支付'),cash=x.kind==='wallet'?x.cost:e.fare;
-   let row={group:g.id,name:g.name,date:e.date,time:new Date(e.time+8*3600000).toISOString().slice(11,16),action:e.actual?'实际使用并支付':'预计使用并支付',cash,mode:modeName[e.mode],fare:e.fare,index:i,note:e.label,source:e.actual?'已记录实际乘车':'已确认计划',status:e.actual?'actual':'planned'};
+   let row={group:g.id,name:g.name,date:e.date,time:new Date(e.time+8*3600000).toISOString().slice(11,16),action:isUncharged(e)?'异常未扣次':e.actual?'实际使用并支付':'预计使用并支付',countsAsUse:!isUncharged(e),cash,mode:modeName[e.mode],fare:e.fare,index:i,note:e.label,source:e.actual?'已记录实际乘车':'已确认计划',status:e.actual?'actual':'planned'};
    g.payment+=cash;g[e.actual?'actualPayment':'plannedPayment']+=cash;g.used++;g.rows.push(row);entries.push(row);
   }
  }
  function order(a,b){return (a.date+(a.time||'00:00')).localeCompare(b.date+(b.time||'00:00'))||rank(a.action)-rank(b.action);}
  function rank(action){return action==='购买'?0:action==='激活'||action==='启用'?1:2;}
- for(let g of groups.values())g.rows.sort(order);entries.sort(order);
- return {groups:[...groups.values()],entries,total:entries.reduce((v,x)=>v+x.cash,0),actualPurchase:sorted.filter(x=>x.actual).reduce((v,x)=>v+x.ticket.price,0),plannedPurchase:sorted.filter(x=>!x.actual).reduce((v,x)=>v+x.ticket.price,0),refundTotal:sorted.reduce((v,x)=>v+(x.refund?.amount||0),0),expectedUses:events.length};
+ for(const row of entries){if(!Number.isInteger(row.index))continue;const trip=events[row.index],elapsed=trip.time<=now;row.usageSource=trip.actual?'manual':'auto';row.isActualUsage=elapsed&&row.countsAsUse!==false;row.autoCounted=row.isActualUsage&&!trip.actual;
+ if(row.autoCounted){row.action='实际使用（按计划自动计入）';row.source='按计划自动计入';row.status='auto';}
+ else if(trip.actual&&elapsed&&row.countsAsUse!==false){row.source='手动记录';}
+ else if(trip.actual&&!elapsed){row.action='未来行程（已录入，尚未计实际）';}
+ }
+ for(let g of groups.values()){g.excluded=g.rows.filter(row=>row.countsAsUse===false).length;g.used=g.rows.filter(row=>Number.isInteger(row.index)&&row.countsAsUse!==false).length;g.actualUsed=g.rows.filter(row=>Number.isInteger(row.index)&&row.countsAsUse!==false&&events[row.index]?.actual).length;for(let card of g.cards)card.actualUsed=card.rows.filter(row=>Number.isInteger(row.index)&&events[row.index]?.actual).length;g.timeActualUsed=g.rows.filter(row=>row.isActualUsage).length;g.autoUsed=g.rows.filter(row=>row.autoCounted).length;for(const card of g.cards){card.timeActualUsed=card.rows.filter(row=>row.isActualUsage).length;card.autoUsed=card.rows.filter(row=>row.autoCounted).length;}g.rows.sort(order);}entries.sort(order);
+ const rideCounts=summarizeRides(events,entries,now);
+ return {rideCounts,groups:[...groups.values()],entries,total:entries.reduce((v,x)=>v+x.cash,0),actualPurchase:sorted.filter(x=>x.actual).reduce((v,x)=>v+x.ticket.price,0),plannedPurchase:sorted.filter(x=>!x.actual).reduce((v,x)=>v+x.ticket.price,0),refundTotal:sorted.reduce((v,x)=>v+(x.refund?.amount||0),0),expectedUses:rideCounts.used};
+}
+function isUncharged(trip){return trip.actual?.kind==='exception'&&trip.actual.cash===0;}
+function summarizeRides(events,entries,now){
+ const empty=()=>({planned:0,actual:0,remaining:0,used:0,excluded:0,confirmedUsed:0,actualUses:0,autoUsed:0,manualUsed:0,pendingUses:0,metro:{planned:0,actual:0,remaining:0,used:0,excluded:0,confirmedUsed:0,actualUses:0,autoUsed:0,manualUsed:0,pendingUses:0}}),total=empty(),byMonth={},byDate={};
+ // Preserve every planned journey; explicitly uncharged zero-cash exceptions do not consume a use.
+ const uses=new Map(entries.filter(row=>Number.isInteger(row.index)).map(row=>[row.index,row]));
+ for(const [index,row] of uses){const trip=events[index];if(!trip)continue;const actual=!!trip.actual,excluded=row.countsAsUse===false;for(const count of [total,byMonth[trip.month]||(byMonth[trip.month]=empty()),byDate[trip.date]||(byDate[trip.date]=empty())]){for(const c of [count,...(trip.mode==='metro'?[count.metro]:[])]){c.planned++;c[actual?'actual':'remaining']++;c[excluded?'excluded':'used']++;if(actual&&!excluded)c.confirmedUsed++;if(!excluded){if(trip.time<=now){c.actualUses++;c[actual?'manualUsed':'autoUsed']++;}else c.pendingUses++;}}}}
+ return {...total,byMonth,byDate};
 }
 root.Expenses={build};
 })(typeof module!=='undefined'?module.exports:globalThis);
